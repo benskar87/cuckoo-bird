@@ -23,8 +23,8 @@
 
 ### D-03: 4-Directional Grid Movement at 2 Squares/Sec
 - **Status:** Active
-- **Decision:** Allow drag-to-path or single-step adjacent clicks in 4 directions only (up, down, left, right; no diagonals) at 2 squares/sec. Dragging stops at a diagonal step, bush, or edge; any click while moving stops at the next grid square.
-- **Why:** Matches the novice-friendly goal and keeps collision/path rules clean for v1.
+- **Decision:** Allow drag-to-path or single-step adjacent clicks in 4 directions only (up, down, left, right; no diagonals) at 2 squares/sec. When a drag cuts a square's corner, the path staircases around it through an open side square instead of stopping; dragging stops at a bush, the grid edge, or a corner with both side squares blocked. Any click while moving stops at the next grid square.
+- **Why:** Matches the novice-friendly goal and keeps collision/path rules clean for v1. Revised during Milestone 1 testing: stopping at diagonal steps made diagonal and fast drags fail to form a path.
 - **Revisit after testing:** After testing drag/click feel on your mouse or trackpad and observing where movement feels sluggish or awkward.
 
 ### D-04: Single-State Player Model & Action Lockout
@@ -80,6 +80,12 @@
 - **Decision:** Use Vite for local development, pin the exact current stable Phaser version in `package.json` without a `^` prefix, and run pure game-logic unit tests using Node's built-in test runner (`node --test`) with no extra test packages.
 - **Why:** Keeps setup lightweight, reproducible, and fast to verify without adding unnecessary tooling overhead.
 - **Revisit after testing:** Only if browser bundling, Phaser version needs, or logic test complexity require a change.
+
+### D-13: Drag Preview Tracing & Truncation
+- **Status:** Active (settled in Milestone 1 testing)
+- **Decision:** A drag traces the pointer's straight line between input events, so fast and slightly angled drags add every square passed over. Dragging back onto any previewed square (including the start square) truncates the path to it and clears any bush/edge stop, so the path can be redrawn without releasing.
+- **Why:** Fast drags were stopping because the browser only reports pointer positions every so often. Undoing only the last step, with stops lasting until release, felt rigid in play.
+- **Revisit after testing:** If novices find redrawing confusing, or the corner tolerance (`DRAG_CORNER_TOLERANCE`) needs tuning.
 ---
 
 ## Post-Testing Observation & Proposal Protocol
@@ -91,4 +97,7 @@ When you finish testing the prototype:
 ---
 
 ## Superseded Decisions
-*(None yet — populated after prototype testing and review.)*
+### D-03 (original): Dragging Stops at Diagonal Steps
+- **Status:** Superseded by the current D-03 (Milestone 1 testing)
+- **Decision:** Dragging stops at a diagonal step, bush, or edge.
+- **Why replaced:** In browser testing, diagonal drags from the avatar stopped immediately with an empty path, and fast drags stopped whenever the pointer passed near a corner. Corner cuts now staircase through an open side square.

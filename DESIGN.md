@@ -27,7 +27,7 @@ B · B · B · B
 
 ### Movement
 - **Controls:** Drag to trace a path, or click an adjacent square to take one step.
-- **Path rules:** A drag follows the squares the pointer passes over and stops at the first diagonal step, bush, or map edge.
+- **Path rules:** A drag follows the squares the pointer passes over, one orthogonal step at a time; cutting a square's corner staircases around it. The path stops at the first bush or map edge.
 - **Adjacency:** 4-way movement only (up, down, left, right — no diagonals).
 - **Walking speed:** 2 squares per second (subject to playtest tuning).
 - **Cancelling movement:** Any click while walking (including right-click) stops the avatar at the next grid square.
@@ -35,14 +35,15 @@ B · B · B · B
 ### Milestone 1 Movement & Drag Details (Locked Defaults)
 - **Drag start:** A drag path must start on the avatar's current square; dragging from any other square does nothing.
 - **On-release walking & speed:** While dragging, a path preview is built and extended on pointer movement; the avatar begins walking the previewed path only on pointer release at 2 squares/sec. (Designed so future camera-following maps do not shift the board under an active drag.)
-- **Fast pointer skips:** If the pointer skips squares along a straight orthogonal line (same row or column) in one frame without hitting a bush or edge, fill in the skipped squares; a diagonal jump stops path building.
-- **Backtracking:** Dragging back onto the previous square in the previewed path removes that last queued step.
-- **Stopping behavior:** Hitting a diagonal step, bush, or grid edge stops the previewed path from growing. Further drag updates are ignored until pointer release, at which point the avatar walks the valid path up to that stop point.
+- **Fast pointer skips:** When the pointer moves several squares between two input events, the path follows every square on the straight line between the two pointer positions (including slightly angled jumps), one orthogonal step at a time.
+- **Corner cutting (staircase):** When the pointer passes through a square's corner (within a small tolerance), the path adds one of the two side squares between them so it stays 4-directional. It prefers the side square that keeps the direction of the last step (horizontal first if there is no step yet), and uses the other side if the preferred one is a bush or off the grid. If both side squares are blocked, the path stops growing.
+- **Backtracking & truncation:** Dragging back onto any square already in the previewed path—including the avatar's starting square—truncates the path to that square, removing all later squares. The path can then be extended again from there.
+- **Stopping behavior:** Hitting a bush, the grid edge, or a corner with both side squares blocked stops the previewed path from growing; the valid path up to that point is kept. While stopped, squares outside the path are ignored. Moving back onto any square in the path truncates to it and clears the stop. On pointer release, the avatar walks the current previewed path.
 - **Pointer release & off-canvas:** Releasing the pointer—or leaving the canvas while dragging—ends the drag gesture and starts walking the valid previewed path (if any).
 - **Click while moving & bush clicks:** Clicking anywhere while moving stops the avatar at the next grid square without starting a new move. Clicking a bush has no effect in Milestone 1 (bush selection for searching is part of Milestone 2).
 - **Non-adjacent & invalid clicks:** While `Idle`, clicking a non-adjacent square, a bush, or the avatar's current square does nothing. A single-step click requires pressing and releasing on the same adjacent open square.
 - **Stop-walk click isolation:** A click while `Moving` only stops the avatar at the next grid square (finishing the square currently being entered if mid-step, or stopping immediately if already on a square); it cannot also start a drag or queue a new move.
-- **No path loops & bush jumps:** Dragging onto an already-previewed square (other than the immediately preceding square) stops path growth like an obstacle. If a fast straight orthogonal pointer jump crosses a bush, fill in valid squares up to the bush and stop path growth there.
+- **No path loops & bush jumps:** The path never contains a loop, because re-entering a previewed square truncates the path to it (see Backtracking & truncation). If a fast pointer jump crosses a bush, fill in valid squares up to the bush and stop path growth there.
 - **Canvas right-click:** Suppress the browser context menu on the game canvas so right-click can stop movement cleanly.
 
 ### Typing & Action Rules
