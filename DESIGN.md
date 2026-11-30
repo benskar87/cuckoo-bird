@@ -32,6 +32,19 @@ B · B · B · B
 - **Walking speed:** 2 squares per second (subject to playtest tuning).
 - **Cancelling movement:** Any click while walking (including right-click) stops the avatar at the next grid square.
 
+### Milestone 1 Movement & Drag Details (Locked Defaults)
+- **Drag start:** A drag path must start on the avatar's current square; dragging from any other square does nothing.
+- **On-release walking & speed:** While dragging, a path preview is built and extended on pointer movement; the avatar begins walking the previewed path only on pointer release at 2 squares/sec. (Designed so future camera-following maps do not shift the board under an active drag.)
+- **Fast pointer skips:** If the pointer skips squares along a straight orthogonal line (same row or column) in one frame without hitting a bush or edge, fill in the skipped squares; a diagonal jump stops path building.
+- **Backtracking:** Dragging back onto the previous square in the previewed path removes that last queued step.
+- **Stopping behavior:** Hitting a diagonal step, bush, or grid edge stops the previewed path from growing. Further drag updates are ignored until pointer release, at which point the avatar walks the valid path up to that stop point.
+- **Pointer release & off-canvas:** Releasing the pointer—or leaving the canvas while dragging—ends the drag gesture and starts walking the valid previewed path (if any).
+- **Click while moving & bush clicks:** Clicking anywhere while moving stops the avatar at the next grid square without starting a new move. Clicking a bush has no effect in Milestone 1 (bush selection for searching is part of Milestone 2).
+- **Non-adjacent & invalid clicks:** While `Idle`, clicking a non-adjacent square, a bush, or the avatar's current square does nothing. A single-step click requires pressing and releasing on the same adjacent open square.
+- **Stop-walk click isolation:** A click while `Moving` only stops the avatar at the next grid square (finishing the square currently being entered if mid-step, or stopping immediately if already on a square); it cannot also start a drag or queue a new move.
+- **No path loops & bush jumps:** Dragging onto an already-previewed square (other than the immediately preceding square) stops path growth like an obstacle. If a fast straight orthogonal pointer jump crosses a bush, fill in valid squares up to the bush and stop path growth there.
+- **Canvas right-click:** Suppress the browser context menu on the game canvas so right-click can stop movement cleanly.
+
 ### Typing & Action Rules
 - **One action at a time:** The avatar cannot move while the player is typing, and the player cannot type while any action is ongoing (moving, searching, or saying "cuckoo").
 - **Typing lifecycle:** Typing begins on the first letter entered and ends when pressing `Enter` or deleting all letters.

@@ -63,6 +63,23 @@
 - **Why:** Keeps focus on mechanics and learning rather than art polish too early.
 - **Revisit after testing:** Once core gameplay feels solid and you are ready to evaluate visual clarity.
 
+### D-10: Milestone 1 Scope Boundaries & On-Release Drag
+- **Status:** Active
+- **Decision:** Keep Milestone 1 focused on the 7×7 grid, 12 bushes, on-release drag pathing (2 squares/sec), single-step adjacent click, and click-anywhere-to-stop movement cancellation. Defer the visible chat box UI and bush/typing cancellation behaviors to Milestone 2, while reserving vertical layout space below the grid for the future chat box.
+- **Why:** On-release walking avoids viewport/avatar movement fighting an active drag on larger or camera-following maps, while keeping M1 small and fast to test.
+- **Revisit after testing:** After playing Milestone 1 and testing whether on-release dragging feels smooth on mouse/trackpad.
+
+### D-11: Phaser Dependency Pinning
+- **Status:** Active
+- **Decision:** Install the current stable Phaser version from `npm` and keep it pinned in `package.json`.
+- **Why:** Ensures reproducible local builds and consistent behavior across test runs.
+- **Revisit after testing:** Only if a specific Phaser bug or feature requires a deliberate version bump.
+
+### D-12: Milestone 1 Input & Logic Test Tooling
+- **Status:** Active
+- **Decision:** Use Vite for local development, pin the exact current stable Phaser version in `package.json` without a `^` prefix, and run pure game-logic unit tests using Node's built-in test runner (`node --test`) with no extra test packages.
+- **Why:** Keeps setup lightweight, reproducible, and fast to verify without adding unnecessary tooling overhead.
+- **Revisit after testing:** Only if browser bundling, Phaser version needs, or logic test complexity require a change.
 ---
 
 ## Post-Testing Observation & Proposal Protocol

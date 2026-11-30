@@ -14,8 +14,7 @@ A simple, beginner-friendly browser typing game designed for players with little
 - `CLAUDE.md` — Coding conventions and workflow rules for Claude Code
 
 ## Setup & Running
-*(To be completed once Milestone 1 scaffolding is created)*
-
 1. Install dependencies: `npm install`
-2. Start local dev server: `npm run dev`
-3. Open the local URL shown in the terminal in a desktop browser
+2. Run logic unit tests: `npm test`
+3. Start local dev server: `npm run dev`
+4. Open the local URL shown in the terminal in a desktop browser
