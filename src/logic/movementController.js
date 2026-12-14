@@ -20,8 +20,11 @@ const Gesture = Object.freeze({
   Ignored: 'Ignored', // press that must do nothing until release (stop-click, invalid press)
 });
 
-export function createMovementController(grid, { cornerTolerance = DRAG_CORNER_TOLERANCE } = {}) {
-  const player = createPlayerState();
+// `player` lets a parent controller share one central player state (D-04).
+export function createMovementController(
+  grid,
+  { cornerTolerance = DRAG_CORNER_TOLERANCE, player = createPlayerState() } = {},
+) {
   const walker = createWalker(grid.start);
   let gesture = Gesture.None;
   let path = null;
@@ -126,6 +129,12 @@ export function createMovementController(grid, { cornerTolerance = DRAG_CORNER_T
 
     arriveStep() {
       walker.arrive();
+    },
+
+    // Drop any drag preview or pending click (e.g. typing started mid-press).
+    cancelGesture() {
+      reset();
+      gesture = Gesture.Ignored;
     },
   };
 }

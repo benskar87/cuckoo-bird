@@ -11,8 +11,16 @@ export const DRAG_CORNER_TOLERANCE = 0.1;
 // Set true to log every drag pointer segment and the resulting path to the console.
 export const DEBUG_DRAG_LOG = false;
 
-// Used by later milestones; defined here so all tunables live in one place.
 export const SEARCH_DURATION_MS = 5000;
+// Part of the search time spent sliding into and back out of the bush.
+export const SEARCH_SLIDE_MS = 200;
+export const SEARCH_WORD = 'search';
+export const CHAT_MAX_LENGTH = 12;
+export const CHAT_WOBBLE_MS = 300;
+// Set true to mark the bird's bush (for testing "right bush wins").
+export const DEBUG_SHOW_BIRD = false;
+
+// Used by later milestones; defined here so all tunables live in one place.
 export const CUCKOO_DURATION_MS = 3000;
 export const LEVEL_TIMER_SECONDS = 180;
 
@@ -30,7 +38,7 @@ export const LEVEL_1_LAYOUT = [
 // Rendering layout (pixels).
 export const TILE_SIZE = 80;
 export const BOARD_MARGIN = 40;
-export const CHAT_RESERVED_HEIGHT = 140; // empty space below the grid for the Milestone 2 chat box
+export const CHAT_RESERVED_HEIGHT = 140; // space below the grid for the chat box
 export const CANVAS_WIDTH = GRID_SIZE * TILE_SIZE + BOARD_MARGIN * 2;
 export const CANVAS_HEIGHT = GRID_SIZE * TILE_SIZE + BOARD_MARGIN * 2 + CHAT_RESERVED_HEIGHT;
 
@@ -41,4 +49,10 @@ export const COLORS = {
   bush: 0x3f9a3f,
   avatar: 0x2f6fd6,
   pathPreview: 0xf2c14e,
+  selection: 0xf2c14e,
+  bird: 0xe0662d,
+  chatBox: 0xffffff,
+  chatBorder: 0x8a8166,
+  text: '#3a3527',
+  hintText: '#9a9077',
 };
