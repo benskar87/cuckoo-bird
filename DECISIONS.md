@@ -86,6 +86,12 @@
 - **Decision:** A drag traces the pointer's straight line between input events, so fast and slightly angled drags add every square passed over. Dragging back onto any previewed square (including the start square) truncates the path to it and clears any bush/edge stop, so the path can be redrawn without releasing.
 - **Why:** Fast drags were stopping because the browser only reports pointer positions every so often. Undoing only the last step, with stops lasting until release, felt rigid in play.
 - **Revisit after testing:** If novices find redrawing confusing, or the corner tolerance (`DRAG_CORNER_TOLERANCE`) needs tuning.
+
+### D-14: Bush Selection, Chat Input & Search Flow
+- **Status:** Active (settled for Milestone 2)
+- **Decision:** A bush is adjacent only up, down, left or right. Pressing and releasing on an adjacent bush selects it while `Idle` or `Typing`; any walk clears the selection. Typing accepts letters only, starting on the first letter; keys are dropped while `Moving` or `ActionBusy`, and while `Typing` clicks can only select an adjacent bush. `search` + `Enter` with an adjacent bush selected starts the search; any other word, or `search` with no bush selected, is a typo (wobble and clear). A search lasts 5 seconds in total (avatar slides in, the bush shakes, the avatar slides out) and ignores all input. A wrong bush shows "Nothing here"; the bird's bush shows a win message and freezes input.
+- **Why:** Keeps one simple, forgiving flow for novices: pick a bush and type the word in either order, with nothing to undo after a mistake.
+- **Revisit after testing:** If players miss the selection ring or the "Nothing here" message, or try to type before clicking the game.
 ---
 
 ## Post-Testing Observation & Proposal Protocol

@@ -46,6 +46,16 @@ B · B · B · B
 - **No path loops & bush jumps:** The path never contains a loop, because re-entering a previewed square truncates the path to it (see Backtracking & truncation). If a fast pointer jump crosses a bush, fill in valid squares up to the bush and stop path growth there.
 - **Canvas right-click:** Suppress the browser context menu on the game canvas so right-click can stop movement cleanly.
 
+### Milestone 2 Search Details (Locked Defaults)
+- **Adjacent bush:** Up, down, left or right of the avatar only; diagonal and distant bushes cannot be selected.
+- **Selecting:** Press and release on the same adjacent bush while `Idle` or `Typing`. A yellow ring shows the selected bush; clicking another adjacent bush switches to it. Any walk, even to another square next to the same bush, clears the selection. The ring disappears when the search starts, so searched bushes look unchanged.
+- **Order is free:** The player can select a bush and then type, or type `search` and then select a bush before pressing `Enter`.
+- **Chat input:** Letters a–z only (capitals ignored), up to 12 letters, plus `Backspace` and `Enter`. Keys pressed while moving or during a search are dropped, not saved. `Enter` on an empty box does nothing.
+- **While typing:** Clicks cannot move the avatar; they can only select an adjacent bush. Typing during a drag cancels the drag.
+- **Typos:** Any word other than `search`, or `search` with no bush selected, makes the box wobble and clear. The selection is kept. (`cuckoo` counts as a typo until Milestone 3.)
+- **During a search:** The avatar slides into the bush, the bush shakes, and the avatar slides back out, 5 seconds in total. All clicks and keys are ignored. Whether it is the bird's bush is decided when the search starts.
+- **Result:** A wrong bush shows "Nothing here" below the chat box. The bird's bush shows the bird and "You found the bird!", then freezes input; reload the page to play again until Milestone 5 adds a restart.
+
 ### Typing & Action Rules
 - **One action at a time:** The avatar cannot move while the player is typing, and the player cannot type while any action is ongoing (moving, searching, or saying "cuckoo").
 - **Typing lifecycle:** Typing begins on the first letter entered and ends when pressing `Enter` or deleting all letters.
