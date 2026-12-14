@@ -52,9 +52,16 @@ B · B · B · B
 - **Order is free:** The player can select a bush and then type, or type `search` and then select a bush before pressing `Enter`.
 - **Chat input:** Letters a–z only (capitals ignored), up to 12 letters, plus `Backspace` and `Enter`. Keys pressed while moving or during a search are dropped, not saved. `Enter` on an empty box does nothing.
 - **While typing:** Clicks cannot move the avatar; they can only select an adjacent bush. Typing during a drag cancels the drag.
-- **Typos:** Any word other than `search`, or `search` with no bush selected, makes the box wobble and clear. The selection is kept. (`cuckoo` counts as a typo until Milestone 3.)
+- **Typos:** Any word other than `search`, or `search` with no bush selected, makes the box wobble and clear. The selection is kept.
 - **During a search:** The avatar slides into the bush, the bush shakes, and the avatar slides back out, 5 seconds in total. All clicks and keys are ignored. Whether it is the bird's bush is decided when the search starts.
 - **Result:** A wrong bush shows "Nothing here" below the chat box. The bird's bush shows the bird and "You found the bird!", then freezes input; reload the page to play again until Milestone 5 adds a restart.
+
+### Milestone 3 Cuckoo Details (Locked Defaults)
+- **Starting:** Type `cuckoo` and press `Enter` while `Idle` or `Typing`; no bush needs to be selected. A selected bush stays selected.
+- **During the call:** "cuckoo" appears above the avatar one letter at a time over 3 seconds. All clicks and keys are ignored.
+- **8 overlapping zones:** Eight 90° cones point from the avatar every 45° (like a clock face: 10:30–1:30 is up, 12:00–3:00 is up-right, 1:30–4:30 is right, and so on). Neighbouring cones overlap by half.
+- **Which cone shows:** One of the cones containing the bird, picked at random (decided when the call starts). Cone edges count as inside, so a bird in the avatar's row, column or exact diagonal has 3 possible cones; any other bird has 2. The bird can be anywhere inside the shown cone.
+- **Reply:** A translucent orange cone with "bird" inside appears from the avatar once the call ends, and input unlocks at once. It is drawn slightly wider than 90° (±50°) so a bush exactly on a cone edge still looks inside. It fades over 2 seconds; any click removes it immediately and still does its normal job.
 
 ### Typing & Action Rules
 - **One action at a time:** The avatar cannot move while the player is typing, and the player cannot type while any action is ongoing (moving, searching, or saying "cuckoo").
@@ -77,7 +84,7 @@ The player is in strictly one state at a time:
 
 ### Actions & Hints
 - **Search (`search`):** Click an adjacent bush, type `search`, and press `Enter`. Takes **5 seconds**, shown with the avatar inside the shaking bush while the timer continues running. Searched bushes look identical to unsearched bushes.
-- **Hint (`cuckoo`):** Type `cuckoo` and press `Enter`. Takes **3 seconds** (the word emerges from the avatar's mouth letter by letter). The bird replies "bird", indicating only its general direction across four wide cone-shaped zones (up, down, left, right). Exact diagonals pick one of the two adjacent zones at random.
+- **Hint (`cuckoo`):** Type `cuckoo` and press `Enter`. Takes **3 seconds** (the word emerges from the avatar's mouth letter by letter). The bird replies "bird" in a 90° cone from the avatar, picked at random from eight overlapping cones (one every 45°) that contain the bird, so it shows only a general direction.
 - **Landmarks (`crumb` — future level):** Typing `crumb` drops a visible breadcrumb on the floor (introduced in a later level).
 
 ### Timer & Win / Lose Conditions

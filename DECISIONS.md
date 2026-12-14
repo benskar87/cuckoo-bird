@@ -45,11 +45,11 @@
 - **Why:** Creates tension and encourages attention/memory without cluttering the map with extra states.
 - **Revisit after testing:** After testing whether 5 seconds and identical bush visuals feel engaging or repetitive.
 
-### D-07: 3-Second "cuckoo" Hint & 4-Cone Direction Zones
-- **Status:** Active
-- **Decision:** Typing `cuckoo` + `Enter` takes 3 seconds (letter-by-letter from the avatar's mouth), and the bird replies `"bird"` using 4 wide cone zones (up, down, left, right), picking randomly on exact diagonals.
-- **Why:** Gives directional guidance without pinpointing the exact bush.
-- **Revisit after testing:** After testing whether the 4-cone hint and 3-second pacing help players orient without giving away the answer too easily.
+### D-07: 3-Second "cuckoo" Hint & 8 Overlapping Cone Zones
+- **Status:** Active (revised and settled in Milestone 3)
+- **Decision:** Typing `cuckoo` + `Enter` takes 3 seconds (letter-by-letter from the avatar's mouth, input locked), and needs no bush selected. The bird replies `"bird"` inside a 90° cone drawn from the avatar, chosen at random from eight overlapping zones centred every 45° that contain the bird; zone edges count as inside. The cone fades over 2 seconds after input unlocks, and any click removes it at once.
+- **Why:** Gives directional guidance without pinpointing the exact bush. Overlapping zones with a random pick mean the bird can be anywhere in the shown cone, so a bush lined up between two cones gives nothing away, and no special tie-break is needed for diagonals.
+- **Revisit after testing:** After testing whether the hint and 3-second pacing help players orient without giving away the answer too easily.
 
 ### D-08: 3-Minute Timer & In-Progress Search Rule
 - **Status:** Active
@@ -103,6 +103,11 @@ When you finish testing the prototype:
 ---
 
 ## Superseded Decisions
+### D-07 (original): 4 Non-Overlapping Cone Zones
+- **Status:** Superseded by the current D-07 (Milestone 3 planning)
+- **Decision:** The bird replies using 4 wide cone zones (up, down, left, right), picking randomly on exact diagonals.
+- **Why replaced:** With only 4 zones, a bush sitting on the line between two cones could be pinpointed, and exact diagonals needed a random tie-break. Eight overlapping zones hide the bird's position within the cone.
+
 ### D-03 (original): Dragging Stops at Diagonal Steps
 - **Status:** Superseded by the current D-03 (Milestone 1 testing)
 - **Decision:** Dragging stops at a diagonal step, bush, or edge.
