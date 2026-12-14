@@ -20,8 +20,16 @@ export const CHAT_WOBBLE_MS = 300;
 // Set true to mark the bird's bush (for testing "right bush wins").
 export const DEBUG_SHOW_BIRD = false;
 
-// Used by later milestones; defined here so all tunables live in one place.
+export const CUCKOO_WORD = 'cuckoo';
+// "cuckoo" spells out letter by letter over this time; input is locked meanwhile.
 export const CUCKOO_DURATION_MS = 3000;
+// How long the "bird" reply cone takes to fade (a click removes it at once).
+export const CUCKOO_REPLY_MS = 2000;
+// Zones are 90° (45° each side); the cone is drawn a little wider so a bush
+// exactly on a zone edge still looks inside it.
+export const CUCKOO_CONE_DRAW_HALF_ANGLE = 50;
+
+// Used by later milestones; defined here so all tunables live in one place.
 export const LEVEL_TIMER_SECONDS = 180;
 
 // Level 1 layout (DESIGN.md): B = bush, A = avatar start, . = open square.
@@ -51,6 +59,7 @@ export const COLORS = {
   pathPreview: 0xf2c14e,
   selection: 0xf2c14e,
   bird: 0xe0662d,
+  cone: 0xe0662d,
   chatBox: 0xffffff,
   chatBorder: 0x8a8166,
   text: '#3a3527',

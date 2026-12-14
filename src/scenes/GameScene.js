@@ -10,6 +10,9 @@ import {
   STEP_DURATION_MS,
   SEARCH_DURATION_MS,
   SEARCH_SLIDE_MS,
+  CUCKOO_DURATION_MS,
+  CUCKOO_REPLY_MS,
+  CUCKOO_CONE_DRAW_HALF_ANGLE,
   CHAT_WOBBLE_MS,
   COLORS,
   DEBUG_DRAG_LOG,
@@ -17,8 +20,9 @@ import {
 } from '../config.js';
 import { parseLayout, findUnreachableBushes, cellKey } from '../logic/grid.js';
 import { createGameController } from '../logic/gameController.js';
+import { coneOutline } from '../logic/cuckoo.js';
 
-const CHAT_HINT = 'Click a bush next to you, type search, press Enter';
+const CHAT_HINT = 'Type cuckoo for a hint · click a bush + type search';
 
 export class GameScene extends Phaser.Scene {
   constructor() {
@@ -188,6 +192,7 @@ export class GameScene extends Phaser.Scene {
   // ---- input ----
 
   onPointerDown(pointer) {
+    this.hideCone(); // any click dismisses the cuckoo reply
     this.game_.pointerDown(this.pointerPoint(pointer), pointer.button);
     this.redraw();
   }
@@ -228,6 +233,7 @@ export class GameScene extends Phaser.Scene {
     if (result.type === 'text') this.setStatus('');
     if (result.type === 'typo') this.wobbleChat();
     if (result.type === 'search') this.playSearch(result.bush);
+    if (result.type === 'cuckoo') this.playCuckoo(result.zone);
     this.redraw();
   }
 
@@ -306,5 +312,91 @@ export class GameScene extends Phaser.Scene {
       })
       .setOrigin(0.5);
     this.setStatus('');
+  }
+
+  // ---- cuckoo ----
+
+  // "cuckoo" appears letter by letter above the avatar over CUCKOO_DURATION_MS,
+  // then the bird's reply cone shows and input unlocks.
+  playCuckoo(zone) {
+    this.setStatus('');
+    this.hideCone();
+    const word = 'cuckoo';
+    const { x, y } = this.cellCenter(this.game_.avatarCell);
+    const mouth = this.add
+      .text(x, y - TILE_SIZE * 0.45, '', {
+        fontFamily: 'sans-serif',
+        fontSize: '22px',
+        fontStyle: 'bold',
+        color: COLORS.text,
+        backgroundColor: '#ffffff',
+        padding: { x: 6, y: 2 },
+      })
+      .setOrigin(0.5, 1);
+    mouth.setVisible(false);
+    const letterMs = CUCKOO_DURATION_MS / word.length;
+    for (let i = 1; i <= word.length; i++) {
+      this.time.delayedCall((i - 1) * letterMs, () => {
+        mouth.setText(word.slice(0, i));
+        mouth.setVisible(true);
+      });
+    }
+    this.time.delayedCall(CUCKOO_DURATION_MS, () => {
+      mouth.destroy();
+      const result = this.game_.completeCuckoo();
+      if (result) this.showCone(result.zone);
+      this.redraw();
+    });
+  }
+
+  // Translucent cone from the avatar toward the picked zone, with "bird" inside.
+  // Fades over CUCKOO_REPLY_MS; hideCone() removes it at once.
+  showCone(zone) {
+    this.hideCone();
+    const avatar = this.game_.avatarCell;
+    const origin = { x: avatar.x + 0.5, y: avatar.y + 0.5 }; // grid units
+    const bounds = { minX: 0, minY: 0, maxX: this.grid.width, maxY: this.grid.height };
+    const toPx = (p) => ({ x: BOARD_MARGIN + p.x * TILE_SIZE, y: BOARD_MARGIN + p.y * TILE_SIZE });
+    const outline = coneOutline(origin, zone, CUCKOO_CONE_DRAW_HALF_ANGLE, bounds).map(toPx);
+
+    const gfx = this.add.graphics();
+    gfx.fillStyle(COLORS.cone, 0.3);
+    gfx.fillPoints(outline, true);
+    gfx.lineStyle(2, COLORS.cone, 0.8);
+    gfx.strokePoints(outline, true);
+
+    const len = Math.hypot(zone.dx, zone.dy);
+    const margin = 0.45;
+    const clamp = (v, max) => Math.min(Math.max(v, margin), max - margin);
+    const label = toPx({
+      x: clamp(origin.x + (zone.dx / len) * 1.6, this.grid.width),
+      y: clamp(origin.y + (zone.dy / len) * 1.6, this.grid.height),
+    });
+    const text = this.add
+      .text(label.x, label.y, 'bird', {
+        fontFamily: 'sans-serif',
+        fontSize: '24px',
+        fontStyle: 'bold',
+        color: '#ffffff',
+        stroke: '#a8461b',
+        strokeThickness: 4,
+      })
+      .setOrigin(0.5);
+
+    this.cone = [gfx, text];
+    this.tweens.add({
+      targets: this.cone,
+      alpha: 0,
+      delay: CUCKOO_REPLY_MS * 0.4,
+      duration: CUCKOO_REPLY_MS * 0.6,
+      onComplete: () => this.hideCone(),
+    });
+  }
+
+  hideCone() {
+    if (!this.cone) return;
+    this.tweens.killTweensOf(this.cone);
+    this.cone.forEach((o) => o.destroy());
+    this.cone = null;
   }
 }

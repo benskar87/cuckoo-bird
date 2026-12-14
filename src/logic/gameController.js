@@ -1,13 +1,14 @@
-// Pure Milestone 2 game rules: one central player state shared by movement,
-// bush selection, chat typing, and the search action.
+// Pure game rules: one central player state shared by movement, bush
+// selection, chat typing, and the search and cuckoo actions.
 //
 // The scene forwards pointer and key events here and animates what it is told.
-// Search timing is driven by the scene: startSearch happens on Enter, and the
-// scene calls completeSearch() once the search animation (SEARCH_DURATION_MS) ends.
+// Action timing is driven by the scene: an action starts on Enter, and the scene
+// calls completeSearch() / completeCuckoo() once its animation ends.
 
-import { SEARCH_WORD } from '../config.js';
+import { CUCKOO_WORD, SEARCH_WORD } from '../config.js';
 import { pickBirdBush } from './bird.js';
 import { createChatInput } from './chatInput.js';
+import { pickCuckooZone } from './cuckoo.js';
 import { isAdjacent, sameCell } from './grid.js';
 import { pointToCell } from './gridTraversal.js';
 import { createMovementController } from './movementController.js';
@@ -30,6 +31,7 @@ export function createGameController(grid, { rng = Math.random, cornerTolerance 
   let bushPress = null;
   let selected = null;
   let search = null; // { bush, found } while ActionBusy
+  let cuckoo = null; // { zone } while ActionBusy
   let won = false;
 
   const canSelect = () => player.is(PlayerState.Idle) || player.is(PlayerState.Typing);
@@ -62,6 +64,10 @@ export function createGameController(grid, { rng = Math.random, cornerTolerance 
     // Bush being searched, or null.
     get searchingBush() {
       return search ? { ...search.bush } : null;
+    },
+    // Zone the running cuckoo will show, or null.
+    get cuckooing() {
+      return cuckoo ? { ...cuckoo.zone } : null;
     },
     get won() {
       return won;
@@ -121,6 +127,7 @@ export function createGameController(grid, { rng = Math.random, cornerTolerance 
 
     // Returns what the scene should show:
     //   { type: 'none' } | { type: 'text' } | { type: 'typo' } | { type: 'search', bush }
+    //   | { type: 'cuckoo', zone }
     key(key) {
       if (won || !canSelect()) return { type: 'none' }; // dropped while Moving / ActionBusy
       const result = chat.handleKey(key);
@@ -146,6 +153,12 @@ export function createGameController(grid, { rng = Math.random, cornerTolerance 
           selected = null;
           return { type: 'search', bush: { ...search.bush } };
         }
+        if (result.word === CUCKOO_WORD) {
+          // No bush needed; any selection is kept since the avatar stays put.
+          player.transition(PlayerState.ActionBusy);
+          cuckoo = { zone: pickCuckooZone(movement.avatarCell, bird, rng) };
+          return { type: 'cuckoo', zone: { ...cuckoo.zone } };
+        }
         player.transition(PlayerState.Idle);
         return { type: 'typo' };
       }
@@ -160,6 +173,15 @@ export function createGameController(grid, { rng = Math.random, cornerTolerance 
       player.transition(PlayerState.Idle);
       if (found) won = true;
       return { found };
+    },
+
+    // Ends the cuckoo. Returns { zone } or null if no cuckoo was running.
+    completeCuckoo() {
+      if (!cuckoo) return null;
+      const { zone } = cuckoo;
+      cuckoo = null;
+      player.transition(PlayerState.Idle);
+      return { zone: { ...zone } };
     },
   };
 }

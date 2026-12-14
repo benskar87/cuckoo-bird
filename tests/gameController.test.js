@@ -197,10 +197,78 @@ test('"search" + Enter with no bush selected is a typo', () => {
   assert.equal(game.state, PlayerState.Idle);
 });
 
-test('"cuckoo" is a typo in Milestone 2', () => {
-  const game = make();
+// ---- cuckoo ----
+
+// rng that hides the bird in `bush`, then returns `zoneRolls` in turn for cuckoo picks.
+function makeCuckoo(bush, zoneRolls) {
+  const first = birdIn(bush);
+  let calls = 0;
+  const rng = () => (calls++ === 0 ? first() : zoneRolls[(calls - 2) % zoneRolls.length]);
+  return createGameController(grid, { rng });
+}
+
+const doCuckoo = (game) => {
   type(game, 'cuckoo');
+  return game.key('Enter');
+};
+
+test('"cuckoo" + Enter starts the hint with no bush selected and locks input', () => {
+  const game = makeCuckoo(c(6, 2), [0]);
+  const result = doCuckoo(game);
+  assert.equal(result.type, 'cuckoo');
+  assert.equal(game.state, PlayerState.ActionBusy);
+  assert.deepEqual(game.cuckooing, result.zone);
+  assert.equal(game.chatText, '');
+});
+
+test('"CUCKOO" is case-insensitive and other words are still typos', () => {
+  const game = makeCuckoo(c(6, 2), [0]);
+  type(game, 'cuckooo');
   assert.deepEqual(game.key('Enter'), { type: 'typo' });
+  type(game, 'CUCKOO');
+  assert.equal(game.key('Enter').type, 'cuckoo');
+});
+
+test('the cuckoo zone always contains the bird, and the rng picks between zones', () => {
+  // From the centre (3,3), bird (6,2) is in "right" and "upRight".
+  const picked = [0, 0.99].map((roll) => doCuckoo(makeCuckoo(c(6, 2), [roll])).zone.name);
+  assert.deepEqual(picked.sort(), ['right', 'upRight']);
+});
+
+test('all clicks and keys are ignored during a cuckoo, then completeCuckoo unlocks', () => {
+  const game = makeCuckoo(c(6, 2), [0]);
+  doCuckoo(game);
+  assert.equal(click(game, c(3, 2)), null);
+  game.pointerDown(at(c(3, 3)));
+  game.pointerMove(at(c(3, 4)));
+  game.pointerUp(at(c(3, 4)));
+  assert.deepEqual(game.key('s'), { type: 'none' });
+  assert.equal(game.nextStep(), null);
+  assert.deepEqual(game.avatarCell, c(3, 3));
+
+  const done = game.completeCuckoo();
+  assert.equal(done.zone.name, 'upRight');
+  assert.equal(game.state, PlayerState.Idle);
+  assert.equal(game.cuckooing, null);
+  click(game, c(3, 2)); // can move again
+  walkAll(game);
+  assert.deepEqual(game.avatarCell, c(3, 2));
+});
+
+test('a cuckoo keeps the selected bush', () => {
+  const game = makeCuckoo(c(0, 0), [0]);
+  walkTo52(game);
+  click(game, c(6, 2));
+  doCuckoo(game);
+  assert.deepEqual(game.selectedBush, c(6, 2));
+  game.completeCuckoo();
+  assert.deepEqual(game.selectedBush, c(6, 2));
+  type(game, 'search');
+  assert.equal(game.key('Enter').type, 'search');
+});
+
+test('completeCuckoo with no cuckoo running does nothing', () => {
+  assert.equal(make().completeCuckoo(), null);
 });
 
 // ---- search ----
